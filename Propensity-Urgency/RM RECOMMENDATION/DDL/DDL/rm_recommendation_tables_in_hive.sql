@@ -1,0 +1,45 @@
+CREATE EXTERNAL TABLE sgs_1h_cmpny.rm_prospect_fitment(
+    FITMENT_ID VARCHAR(36),
+    PROSPECT_ID VARCHAR(255),
+    RM_CAI_ID VARCHAR(255),
+    RM_NAME VARCHAR(255),
+    ME_CAI_ID VARCHAR(255),
+    ME_NAME VARCHAR(255),
+    RM_1_CAPABILITY_CATEGORY VARCHAR(50),
+    RM_3_GEOGRAPHIC_CATEGORY VARCHAR(50),
+    RM_17_CAPACITY_CATEGORY VARCHAR(50),
+    RM_17_GEARING_DELTA DECIMAL,
+    RM_7_FINAL_FITMENT_CATEGORY VARCHAR(255),
+    RM_1_SIMILAR_CLIENTS STRING,
+    RM_1_SIMILAR_CLIENTS_COUNT INT,
+    RM_1_SIMILAR_PROSPECTS STRING,
+    RM_1_SIMILAR_PROSPECTS_COUNT INT,
+    is_active varchar(10),
+    silver_load_dt TIMESTAMP,
+    gold_load_dt TIMESTAMP,
+    oracle_load_dt TIMESTAMP
+)stored as parquet;
+
+
+CREATE EXTERNAL TABLE sgs_1h_cmpny.rm_profile(
+    profile_id int,
+    rm_cai_id varchar(255),
+    rm_name varchar(255),
+    rm_email varchar(255),
+    rm_job_desc string,
+    me_cai_id varchar(255),
+    me_name varchar(255),
+    me_email varchar(255),
+    manager_job_desc string,
+    rm_region varchar(255),
+    rm_city varchar(255),
+    rm_state varchar(255),
+    rm_zip_code varchar(255),
+    rm_msa_code varchar(255),
+    rm_msa_name varchar(255),
+    rm_market varchar(255),
+    rm_status varchar(255),
+    is_active varchar(10),
+    hive_sor_dt timestamp,
+    hive_sys_dt timestamp
+) stored as parquet;
