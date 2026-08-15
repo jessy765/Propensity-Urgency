@@ -1,0 +1,15 @@
+# =========================================================================
+# Filter & Match Pipeline - Python Dependencies
+# =========================================================================
+
+# Config parsing
+PyYAML>=6.0
+
+# Testing
+pytest>=7.4
+pytest-cov>=4.1          # optional: coverage reports
+
+# -------------------------------------------------------------------------
+# Cluster note
+# -------------------------------------------------------------------------
+# pyspark          - provided by the cluster; do NOT install via pip on YARN

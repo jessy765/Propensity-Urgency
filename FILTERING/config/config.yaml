@@ -1,0 +1,29 @@
+spark:
+  app_name: "FilterMatch_Pipeline"
+  master: "yarn"                 # CLUSTER: change to "yarn"
+  executor_memory: "8g"          # CLUSTER: tune to cluster capacity
+  executor_cores: 10             # CLUSTER: tune to cluster capacity
+  log_level: "WARN"              # Suppresses verbose Spark internals in console
+
+hive:
+  metastore_uri: "thrift://<hive-metastore-host>:9083"  # CLUSTER: metastore URI
+  warehouse_dir: "ofs://<warehouse-path>/db/datafiles/sgs_1h_cmpny"
+
+database:
+  source_db: "sgs_1h_cmpny"      # CLUSTER: change to "sgs_1h_cmpny"
+  source_table: "lead_master"
+
+fm1:
+  # GCI 3-step filter config (no fuzzy/Levenshtein keys needed)
+
+fm2:
+  min_revenue_usd: 40000000      # $40M  - lower bound of middle-market eligibility
+  max_revenue_usd: 2400000000    # $2.4B - upper bound of middle-market eligibility
+  raise_parent_on_missing: true  # When parent not in prospect list, raise as new READY
+
+fm10:
+  # ME routing config (stale keys removed)
+
+logging:
+  level: "INFO"
+  log_file: "logs/filter_match.log"
