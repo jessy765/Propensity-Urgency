@@ -1,11 +1,11 @@
 """
 fm2/fm2_pipeline.py
--------------------
-FM2 - Revenue Eligibility and Hierarchy Filter
+------------------
+FM2 Revenue Eligibility and Hierarchy Filter
 
 Orchestrates FM2 sub-steps in sequence:
-  Step 1. Hierarchy resolution     (fm2/hierarchy_resolver.py)
-  Step 2. Revenue eligibility      (fm2/revenue_eligibility.py)
+  Step 1. Hierarchy resolution   (fm2/hierarchy_resolver.py)
+  Step 2. Revenue eligibility    (fm2/revenue_eligibility.py)
 
 Records suppressed in Step 1 do not proceed to Step 2.
 """
@@ -48,7 +48,7 @@ class FM2Pipeline(BaseFMFilter):
            Retained records (including non-subsidiaries) -> proceed to Step 2.
         2. Check revenue eligibility against middle-market thresholds.
            Outside range -> filtered_df.
-           In range      -> clean_df (passed to next FM or written as READY_TO_SCORE).
+           In range        -> clean_df (passed to next FM or written as READY_TO_SCORE).
 
         Returns
         -------
@@ -59,9 +59,9 @@ class FM2Pipeline(BaseFMFilter):
 
         all_filtered = []
 
-        # ------------------------------------------------------------------
+        # -------------------------------------------------------------------------
         # Step 1 - Hierarchy resolution
-        # ------------------------------------------------------------------
+        # -------------------------------------------------------------------------
         self.logger.info("[FM2] Step 1: Hierarchy resolution")
         hierarchy_result = resolve_hierarchy(
             spark,
@@ -79,9 +79,7 @@ class FM2Pipeline(BaseFMFilter):
 
         self.logger.info(
             "[FM2] Hierarchy result | suppressed=%d | retained_for_rev_check=%d | new_parent_rows=%d",
-            suppressed_count,
-            resolved_clean_df.count(),
-            new_parent_count,
+            suppressed_count, resolved_clean_df.count(), new_parent_count,
         )
 
         if suppressed_count > 0:
@@ -93,28 +91,24 @@ class FM2Pipeline(BaseFMFilter):
                 "inserting via hive_client (production: implement in persist step).",
                 new_parent_count,
             )
+            # Production: call hive_client.insert_new_prospects(spark, db, table, new_parent_rows)
 
-        # Production: call hive_client.insert_new_prospects(spark, db, table, new_parent_rows)
-
-        # ------------------------------------------------------------------
+        # -------------------------------------------------------------------------
         # Step 2 - Revenue eligibility
-        # ------------------------------------------------------------------
+        # -------------------------------------------------------------------------
         self.logger.info("[FM2] Step 2: Revenue eligibility check")
         rev_filtered_df, clean_df = check_revenue_eligibility(resolved_clean_df, fm2_cfg)
 
         rev_filtered_count = rev_filtered_df.count()
-        self.logger.info(
-            "[FM2] Revenue filter result | filtered=%d | clean=%d",
-            rev_filtered_count,
-            clean_df.count(),
-        )
+        self.logger.info("[FM2] Revenue filter result | filtered=%d | clean=%d",
+            rev_filtered_count, clean_df.count())
 
         if rev_filtered_count > 0:
             all_filtered.append(rev_filtered_df)
 
-        # ------------------------------------------------------------------
+        # -------------------------------------------------------------------------
         # Combine all FM2 filtered records
-        # ------------------------------------------------------------------
+        # -------------------------------------------------------------------------
         if all_filtered:
             from functools import reduce
             filtered_df = reduce(DataFrame.union, all_filtered)
@@ -123,8 +117,7 @@ class FM2Pipeline(BaseFMFilter):
 
         self.logger.info(
             "[FM2] Complete | total_filtered=%d | total_clean=%d",
-            filtered_df.count(),
-            clean_df.count(),
+            filtered_df.count(), clean_df.count(),
         )
 
         return filtered_df, clean_df

@@ -1,15 +1,15 @@
 """
 fm2/revenue_eligibility.py
--------------------
+--------------------------
 FM2 Step 2: Revenue eligibility check.
 
 Middle-market revenue range is read from config (fm2.min_revenue_usd / fm2.max_revenue_usd).
 Revenue is sourced from lead_master.sales_size (annual revenue in USD).
 
 Outcomes:
-  * sales_size < min_revenue -> FILTERED_OUT (reason: REVENUE_INELIGIBLE_BELOW_THRESHOLD)
-  * sales_size > max_revenue -> FILTERED_OUT (reason: REVENUE_INELIGIBLE_ABOVE_THRESHOLD)
-  * min_revenue <= sales_size <= max_revenue -> retained
+  • sales_size < min_revenue -> FILTERED_OUT (reason: REVENUE_INELIGIBLE_BELOW_THRESHOLD)
+  • sales_size > max_revenue -> FILTERED_OUT (reason: REVENUE_INELIGIBLE_ABOVE_THRESHOLD)
+  • min_revenue <= sales_size <= max_revenue -> retained
 
 Records where sales_size IS NULL are retained with a warning (revenue unknown; cannot filter).
 """
@@ -43,7 +43,7 @@ def check_revenue_eligibility(prospect_df: DataFrame, fm2_config: dict) -> tuple
 
     input_count = prospect_df.count()
     logger.info(
-        "Revenue eligibility check | input=%d | range=[%s - %s]",
+        "Revenue eligibility check | input=%d | range=[%s %s]",
         input_count,
         f"${min_rev:,.0f}",
         f"${max_rev:,.0f}",
@@ -52,7 +52,7 @@ def check_revenue_eligibility(prospect_df: DataFrame, fm2_config: dict) -> tuple
     null_count = prospect_df.filter(F.col("prospect_revenue").isNull()).count()
     if null_count > 0:
         logger.warning(
-            "%d record(s) have NULL sales_size - retained (revenue unknown, cannot filter). "
+            "%d record(s) have NULL sales_size retained (revenue unknown, cannot filter). "
             "Enrich via D&B / ZoomInfo before next run.",
             null_count,
         )
@@ -87,10 +87,10 @@ def check_revenue_eligibility(prospect_df: DataFrame, fm2_config: dict) -> tuple
         | ((F.col("prospect_revenue") >= min_rev) & (F.col("prospect_revenue") <= max_rev))
     )
 
-    below_count    = below_df.count()
-    above_count    = above_df.count()
+    below_count = below_df.count()
+    above_count = above_df.count()
     filtered_count = filtered_df.count()
-    clean_count    = clean_df.count()
+    clean_count = clean_df.count()
 
     logger.info(
         "Revenue eligibility complete | below_min=%d | above_max=%d | "
