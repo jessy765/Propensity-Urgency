@@ -40,6 +40,11 @@ def check_revenue_eligibility(prospect_df: DataFrame, fm2_config: dict) -> tuple
     """
     min_rev = fm2_config["min_revenue_usd"]
     max_rev = fm2_config["max_revenue_usd"]
+    # lead_master column is sales_size. Some local frames use prospect_revenue.
+    # Pick whichever exists so FM2 Step 2 does not fail after hierarchy.
+    revenue_col = (
+        "sales_size" if "sales_size" in prospect_df.columns else "prospect_revenue"
+    )
 
     input_count = prospect_df.count()
     logger.info(
@@ -49,7 +54,7 @@ def check_revenue_eligibility(prospect_df: DataFrame, fm2_config: dict) -> tuple
         f"${max_rev:,.0f}",
     )
 
-    null_count = prospect_df.filter(F.col("prospect_revenue").isNull()).count()
+    null_count = prospect_df.filter(F.col(revenue_col).isNull()).count()
     if null_count > 0:
         logger.warning(
             "%d record(s) have NULL sales_size retained (revenue unknown, cannot filter). "
@@ -60,7 +65,7 @@ def check_revenue_eligibility(prospect_df: DataFrame, fm2_config: dict) -> tuple
     # Below minimum
     below_df = (
         prospect_df
-        .filter(F.col("prospect_revenue").isNotNull() & (F.col("prospect_revenue") < min_rev))
+        .filter(F.col(revenue_col).isNotNull() & (F.col(revenue_col) < min_rev))
         .withColumn("prospect_filtered", F.lit(True).cast(BooleanType()))
         .withColumn(
             "filtered_reason",
@@ -71,7 +76,7 @@ def check_revenue_eligibility(prospect_df: DataFrame, fm2_config: dict) -> tuple
     # Above maximum
     above_df = (
         prospect_df
-        .filter(F.col("prospect_revenue").isNotNull() & (F.col("prospect_revenue") > max_rev))
+        .filter(F.col(revenue_col).isNotNull() & (F.col(revenue_col) > max_rev))
         .withColumn("prospect_filtered", F.lit(True).cast(BooleanType()))
         .withColumn(
             "filtered_reason",
@@ -83,8 +88,8 @@ def check_revenue_eligibility(prospect_df: DataFrame, fm2_config: dict) -> tuple
 
     # In-range OR null revenue -> clean
     clean_df = prospect_df.filter(
-        F.col("prospect_revenue").isNull()
-        | ((F.col("prospect_revenue") >= min_rev) & (F.col("prospect_revenue") <= max_rev))
+        F.col(revenue_col).isNull()
+        | ((F.col(revenue_col) >= min_rev) & (F.col(revenue_col) <= max_rev))
     )
 
     below_count = below_df.count()

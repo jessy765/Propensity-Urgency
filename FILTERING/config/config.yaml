@@ -19,7 +19,6 @@ fm1:
 fm2:
   min_revenue_usd: 40000000      # $40M  - lower bound of middle-market eligibility
   max_revenue_usd: 2400000000    # $2.4B - upper bound of middle-market eligibility
-  raise_parent_on_missing: true  # When parent not in prospect list, raise as new READY
 
 fm10:
   # ME routing config (stale keys removed)

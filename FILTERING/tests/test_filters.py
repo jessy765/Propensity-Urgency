@@ -103,7 +103,6 @@ FM1_CONFIG = {}
 FM2_CONFIG = {
     "min_revenue_usd": 50_000_000,     # $50M
     "max_revenue_usd": 2_000_000_000, # $2B
-    "raise_parent_on_missing": True,
 }
 
 
